@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator Penilaian Sidang Skripsi</title>
+<style>
+        /* Judul bagian dibuat biru dengan tulisan putih. */
+        .head {
+            background: #0b78b5 !important;
+            color: #ffffff !important;
+        }
+        
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f9;color:#202d35;font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1080px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #cfd7dc;border-radius:12px;overflow:hidden;box-shadow:0 5px 18px #18374612}
+.title{background:linear-gradient(135deg,#075d8d,#0b78b5);color:#fff;padding:20px 22px}
+.title h1{margin:0;font-size:25px}.title p{margin:6px 0 0;font-size:13px;opacity:.9}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:780px}
+th,td{border:1px solid #aeb8bd;padding:8px 9px;font-size:13px}
+th{background:#f5f6f7;text-align:center;font-weight:700}
+.left{text-align:left}.center{text-align:center}
+input{width:100%;max-width:105px;padding:7px 8px;border:1px solid #9faeb6;border-radius:6px;text-align:center;font-size:13px}
+input:focus{outline:0;border-color:#0b78b5;box-shadow:0 0 0 2px #0b78b51c}
+.weight{font-weight:700;color:#075d8d}
+.gray{background:#d9d9d9}
+.totalrow td{background:#d9d9d9;font-weight:700}
+.section{padding:18px 0 0}
+.section-title{font-size:14px;font-weight:700;color:#075d8d;padding:0 16px 10px}
+.result{margin-top:18px}
+.finalbox{display:grid;grid-template-columns:1fr 1fr;min-height:120px}
+.finalbox>div{border:1px solid #aeb8bd;padding:15px;display:flex;align-items:center;justify-content:center;text-align:center}
+.big{font-size:32px;font-weight:800;color:#075d8d}.grade{font-size:34px;font-weight:900}
+.a{color:#198754}.b{color:#2878b5}.c{color:#d98b00}.e{color:#c0392b}
+.actions{display:flex;gap:9px;padding:16px;flex-wrap:wrap}
+button{border:0;border-radius:7px;padding:9px 15px;font-weight:700;cursor:pointer}
+.primary{background:#0b78b5;color:#fff}.secondary{background:#e7ecef;color:#344952}
+.note{margin:0 16px 16px;padding:11px 13px;background:#fff8e8;border:1px solid #ead18e;border-radius:8px;font-size:12px;line-height:1.5}
+@media(max-width:650px){.finalbox{grid-template-columns:1fr}.title h1{font-size:21px}}
+@media print{body{background:#fff}.card{box-shadow:none}.actions{display:none}}
+
+.title-icon{font-size:30px;line-height:1;margin-bottom:7px}
+.icon{font-size:16px;vertical-align:-1px}
+.note-icon{font-size:16px;margin-right:4px}
+.rounded-label{margin-top:5px;font-size:11px;color:#6b7b84}
+.head .icon{margin-right:4px}
+
+/* ------------------------------------------------------------
+   VALIDASI INPUT
+   ------------------------------------------------------------ */
+
+/* Input berwarna merah jika nilainya berada di luar 0–100. */
+input.invalid{
+    border-color:#c0392b !important;
+    background:#fff1ef !important;
+    color:#a93226 !important;
+}
+
+/* Kotak warning disembunyikan secara default. */
+.warning{
+    display:none;
+    margin:12px 16px 0;
+    padding:10px 12px;
+    border:1px solid #e3a6a0;
+    border-radius:8px;
+    background:#fff1ef;
+    color:#a93226;
+    font-size:12px;
+    line-height:1.5;
+}
+
+/* Kotak warning ditampilkan ketika ada input tidak valid. */
+.warning.show{
+    display:block;
+}
+
+
+    /* Keterangan nilai setelah pembulatan. */
+    .rounded-label{
+        margin-top:5px;
+        font-size:11px;
+        color:#6b7b84;
+    }
+    </style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+  <div class="title">
+    <div class="title-icon">🎓</div>
+    <h1>Kalkulator Penilaian Sidang Skripsi</h1>
+    <p>Format mengikuti lembar penilaian yang dikoreksi.</p>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th rowspan="2" style="width:55px">No.</th>
+        <th rowspan="2" style="width:260px">MATERI PENILAIAN</th>
+        <th rowspan="2" style="width:120px">KULIAH<br>TA2</th>
+        <th rowspan="2" style="width:140px">SEMINAR (SM)</th>
+        <th colspan="2">SIDANG</th>
+      </tr>
+      <tr>
+        <th style="width:150px">PEMBIMBING (PB)</th>
+        <th style="width:150px">PENGUJI (PU)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">1</td>
+        <td class="left">Penulisan (20)</td>
+        <td rowspan="4" class="center">
+          <!-- Input nilai Kuliah TA2.
+     Nilai yang diperbolehkan adalah 0 sampai 100. -->
+<input id="ta2Input" type="number" min="0" max="100" step=".01" placeholder="0–100">
+        </td>
+        <td rowspan="4" class="center">
+          <!-- Input nilai Seminar: hanya 0 sampai 100. -->
+<input id="seminar" type="number" min="0" max="100" step=".01" placeholder="0–100">
+        </td>
+        <td rowspan="4" class="center">
+          <!-- Input nilai Pembimbing: hanya 0 sampai 100. -->
+<input id="pembimbing" type="number" min="0" max="100" step=".01" placeholder="0–100">
+        </td>
+        <td rowspan="4" class="center">
+          <!-- Input nilai Penguji: hanya 0 sampai 100. -->
+<input id="penguji" type="number" min="0" max="100" step=".01" placeholder="0–100">
+        </td>
+      </tr>
+      <tr><td class="center">2</td><td class="left">Presentasi (20)</td></tr>
+      <tr><td class="center">3</td><td class="left">Penguasaan Materi (40)</td></tr>
+      <tr><td class="center">4</td><td class="left">Kualitas Produk (20)</td></tr>
+
+      <tr class="totalrow">
+        <td colspan="2" class="left">Total Nilai</td>
+        <td class="center" id="ta2">0.00</td>
+        <td class="center" id="sm">0.00</td>
+        <td class="center" id="pb">0.00</td>
+        <td class="center" id="pu">0.00</td>
+      </tr>
+
+      <tr>
+        <td colspan="2" class="left"><b>Prosentase</b></td>
+        <td class="center weight">10%</td>
+        <td class="center weight">30%</td>
+        <td class="center weight">30%</td>
+        <td class="center weight">30%</td>
+      </tr>
+
+      <tr>
+        <td colspan="2" class="left"><b>Total Nilai sesuai Prosentase</b></td>
+        <td class="center gray" id="wta2">0.00</td>
+        <td class="center gray" id="wsm">0.00</td>
+        <td class="center gray" id="wpb">0.00</td>
+        <td class="center gray" id="wpu">0.00</td>
+      </tr>
+
+      <tr>
+        <td colspan="2" class="left">
+          <b>Huruf Mutu:</b><br><br>
+          A : Nilai pembulatan ≥ 80<br>
+          B : Nilai pembulatan 70 s.d 79<br>
+          C : Nilai pembulatan 50 s.d 69<br>
+          E : Nilai pembulatan ≤ 49
+        </td>
+        <td colspan="2" class="center gray">
+          <b>Nilai Total</b><br>
+          TA2 + SM + PB + PU
+          <div style="font-size:28px;font-weight:800;color:#075d8d;margin-top:12px" id="final">0.00</div>
+          <div class="rounded-label">Nilai pembulatan: <b id="roundedFinal">0</b></div>
+        </td>
+        <td colspan="2" class="center gray">
+          <b>Huruf Mutu</b>
+          <div class="grade" id="grade" style="margin-top:12px">—</div>
+          <div id="desc" style="font-size:12px">Belum ada nilai</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  
+    <!-- Kotak peringatan jika ada nilai di luar 0–100. -->
+    <div id="warning" class="warning" role="alert">
+        <!-- Pesan warning akan diisi menggunakan JavaScript. -->
+    </div>
+
+    <!-- Keterangan format angka yang dapat digunakan pengguna. -->
+    <div style="margin:8px 16px 0;font-size:11px;color:#687980;">
+        ℹ️ Nilai dapat berupa bilangan bulat atau desimal, misalnya 80 atau 79,5.
+    </div>
+
+    <div class="note">
+        <!-- Ikon informasi untuk bagian aturan pembulatan. -->
+        <span class="note-icon">💡</span>
+
+        <!-- Penjelasan satu-satunya pada bagian catatan. -->
+        <b>Aturan pembulatan:</b>
+        nilai total dibulatkan ke bilangan bulat terdekat.
+        Contoh: 79,5 → 80 (A), 69,5 → 70 (B),
+        dan 49,5 → 50 (C).
+    </div>
+
+  <div class="actions">
+    <button class="primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    <button class="secondary" onclick="resetForm()">🔄 Reset</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   JAVASCRIPT KALKULATOR PENILAIAN SIDANG SKRIPSI
+   ============================================================ */
+
+/* Fungsi singkat untuk mengambil elemen HTML berdasarkan ID. */
+const $ = (id) => document.getElementById(id);
+
+/* Fungsi untuk menampilkan angka dengan dua angka desimal. */
+const formatNumber = (number) => Number(number).toFixed(2);
+
+/* Daftar semua input nilai yang harus berada antara 0 sampai 100. */
+const inputIds = ["ta2Input", "seminar", "pembimbing", "penguji"];
+
+
+/* ============================================================
+   VALIDASI INPUT
+   ============================================================ */
+
+/* Memeriksa satu input nilai. */
+function validateInput(input) {
+
+    /* Mengambil isi input sebagai teks. */
+    const rawValue = input.value.trim();
+
+    /* Jika kosong, belum dianggap sebagai kesalahan. */
+    if (rawValue === "") {
+        input.classList.remove("invalid");
+        input.setCustomValidity("");
+        return true;
+    }
+
+    /* Mengubah koma desimal menjadi titik.
+       Dengan demikian 79,5 dan 79.5 sama-sama dapat dibaca. */
+    const normalizedValue = rawValue.replace(",", ".");
+
+    /* Mengubah isi input menjadi angka. */
+    const value = Number(normalizedValue);
+
+    /* Memeriksa apakah isi input bukan angka. */
+    if (!Number.isFinite(value)) {
+        input.classList.add("invalid");
+        input.setCustomValidity("Nilai harus berupa angka antara 0 sampai 100.");
+        return false;
+    }
+
+    /* Memeriksa nilai yang lebih kecil dari 0. */
+    if (value < 0) {
+        input.classList.add("invalid");
+        input.setCustomValidity("Nilai tidak boleh kurang dari 0.");
+        return false;
+    }
+
+    /* Memeriksa nilai yang lebih besar dari 100. */
+    if (value > 100) {
+        input.classList.add("invalid");
+        input.setCustomValidity("Nilai tidak boleh lebih dari 100.");
+        return false;
+    }
+
+    /* Jika nilai valid, hapus tanda error. */
+    input.classList.remove("invalid");
+    input.setCustomValidity("");
+
+    return true;
+}
+
+
+/* Memeriksa seluruh input sekaligus. */
+function validateAllInputs(showBrowserWarning = false) {
+
+    /* Menyimpan input yang tidak valid. */
+    const invalidInputs = [];
+
+    /* Memeriksa setiap input pada daftar. */
+    inputIds.forEach((id) => {
+
+        /* Mengambil elemen input. */
+        const input = $(id);
+
+        /* Memeriksa validitas input. */
+        if (!validateInput(input)) {
+            invalidInputs.push(input);
+        }
+    });
+
+    /* Mengambil kotak warning. */
+    const warning = $("warning");
+
+    /* Jika terdapat nilai tidak valid. */
+    if (invalidInputs.length > 0) {
+
+        /* Menampilkan pesan warning kepada pengguna. */
+        warning.innerHTML =
+            "⚠️ <b>Nilai tidak valid.</b> " +
+            "Nilai harus berada pada rentang <b>0 sampai 100</b>. " +
+            "Silakan perbaiki nilai yang berwarna merah.";
+
+        /* Menampilkan kotak warning. */
+        warning.classList.add("show");
+
+        /* Menampilkan pesan browser jika diminta. */
+        if (showBrowserWarning) {
+            invalidInputs[0].reportValidity();
+        }
+
+        return false;
+    }
+
+    /* Jika semua nilai valid, sembunyikan warning. */
+    warning.classList.remove("show");
+
+    return true;
+}
+
+
+/* ============================================================
+   MENGAMBIL NILAI INPUT
+   ============================================================ */
+
+/* Mengambil nilai angka dari sebuah input. */
+function getValue(id) {
+
+    /* Mengambil nilai input sebagai teks. */
+    const rawValue = $(id).value.trim();
+
+    /* Jika input kosong, gunakan nilai 0 untuk perhitungan. */
+    if (rawValue === "") {
+        return 0;
+    }
+
+    /* Mengubah koma desimal menjadi titik.
+       Contoh: 79,5 menjadi 79.5. */
+    const normalizedValue = rawValue.replace(",", ".");
+
+    /* Mengubah teks menjadi angka. */
+    return Number(normalizedValue);
+}
+
+
+/* ============================================================
+   PERHITUNGAN NILAI
+   ============================================================ */
+
+/* Fungsi utama untuk menghitung seluruh nilai. */
+function calculate() {
+
+    /* Jangan menghitung jika ada nilai di luar 0–100. */
+    if (!validateAllInputs(false)) {
+
+        /* Menampilkan tanda bahwa hasil belum dapat dihitung. */
+        ["ta2","sm","pb","pu","wta2","wsm","wpb","wpu"]
+            .forEach((id) => $(id).textContent = "—");
+
+        /* Mengosongkan hasil akhir sementara. */
+        $("final").textContent = "—";
+        $("roundedFinal").textContent = "—";
+        $("grade").textContent = "—";
+        $("desc").textContent = "Perbaiki nilai input";
+
+        return;
+    }
+
+    /* Mengambil nilai TA2. */
+    const ta2 = getValue("ta2Input");
+
+    /* Mengambil nilai Seminar. */
+    const seminar = getValue("seminar");
+
+    /* Mengambil nilai Pembimbing. */
+    const pembimbing = getValue("pembimbing");
+
+    /* Mengambil nilai Penguji. */
+    const penguji = getValue("penguji");
+
+    /* Menampilkan nilai asli setiap komponen. */
+    $("ta2").textContent = formatNumber(ta2);
+    $("sm").textContent = formatNumber(seminar);
+    $("pb").textContent = formatNumber(pembimbing);
+    $("pu").textContent = formatNumber(penguji);
+
+    /* Menghitung kontribusi TA2 sebesar 10%. */
+    const weightedTA2 = ta2 * 0.10;
+
+    /* Menghitung kontribusi Seminar sebesar 30%. */
+    const weightedSeminar = seminar * 0.30;
+
+    /* Menghitung kontribusi Pembimbing sebesar 30%. */
+    const weightedPembimbing = pembimbing * 0.30;
+
+    /* Menghitung kontribusi Penguji sebesar 30%. */
+    const weightedPenguji = penguji * 0.30;
+
+    /* Menampilkan hasil setiap komponen setelah dikalikan bobot. */
+    $("wta2").textContent = formatNumber(weightedTA2);
+    $("wsm").textContent = formatNumber(weightedSeminar);
+    $("wpb").textContent = formatNumber(weightedPembimbing);
+    $("wpu").textContent = formatNumber(weightedPenguji);
+
+    /* Menjumlahkan seluruh kontribusi menjadi nilai total. */
+    const total =
+        weightedTA2 +
+        weightedSeminar +
+        weightedPembimbing +
+        weightedPenguji;
+
+    /* Menampilkan nilai total dengan dua angka desimal. */
+    $("final").textContent = formatNumber(total);
+
+    /* Membulatkan nilai total ke bilangan bulat terdekat.
+       Contoh:
+       79.5 menjadi 80,
+       69.5 menjadi 70,
+       49.5 menjadi 50. */
+    const roundedTotal = Math.round(total);
+
+    /* Menampilkan nilai pembulatan. */
+    $("roundedFinal").textContent = roundedTotal;
+
+    /* Mengambil elemen huruf mutu. */
+    const grade = $("grade");
+
+    /* Menghapus warna huruf mutu sebelumnya. */
+    grade.className = "grade";
+
+    /* Nilai pembulatan 80 ke atas mendapatkan A. */
+    if (roundedTotal >= 80) {
+        grade.textContent = "A";
+        grade.classList.add("a");
+        $("desc").textContent = "Nilai pembulatan ≥ 80";
+
+    /* Nilai pembulatan 70 sampai 79 mendapatkan B. */
+    } else if (roundedTotal >= 70) {
+        grade.textContent = "B";
+        grade.classList.add("b");
+        $("desc").textContent = "Nilai pembulatan 70 s.d 79";
+
+    /* Nilai pembulatan 50 sampai 69 mendapatkan C. */
+    } else if (roundedTotal >= 50) {
+        grade.textContent = "C";
+        grade.classList.add("c");
+        $("desc").textContent = "Nilai pembulatan 50 s.d 69";
+
+    /* Nilai pembulatan 0 sampai 49 mendapatkan E. */
+    } else {
+        grade.textContent = "E";
+        grade.classList.add("e");
+        $("desc").textContent = "Nilai pembulatan ≤ 49";
+    }
+}
+
+
+/* ============================================================
+   EVENT PADA INPUT
+   ============================================================ */
+
+/* Menambahkan event pada setiap kotak input. */
+inputIds.forEach((id) => {
+
+    /* Mengambil elemen input. */
+    const input = $(id);
+
+    /* Validasi dan hitung ulang setiap kali pengguna mengetik. */
+    input.addEventListener("input", () => {
+        validateAllInputs(false);
+        calculate();
+    });
+
+    /* Saat keluar dari input, tampilkan warning browser jika invalid. */
+    input.addEventListener("blur", () => {
+
+        /* Memeriksa input yang baru saja ditinggalkan. */
+        const isValid = validateInput(input);
+
+        /* Jika invalid, tampilkan pesan browser. */
+        if (!isValid) {
+            input.reportValidity();
+        }
+
+        /* Perbarui kotak warning. */
+        validateAllInputs(false);
+    });
+});
+
+
+/* ============================================================
+   RESET
+   ============================================================ */
+
+/* Mengembalikan seluruh kalkulator ke kondisi awal. */
+function resetForm() {
+
+    /* Mengosongkan seluruh input. */
+    inputIds.forEach((id) => {
+        $(id).value = "";
+        $(id).classList.remove("invalid");
+        $(id).setCustomValidity("");
+    });
+
+    /* Menyembunyikan warning. */
+    $("warning").classList.remove("show");
+
+    /* Menghitung ulang kondisi awal. */
+    calculate();
+}
+
+
+/* ============================================================
+   INISIALISASI
+   ============================================================ */
+
+/* Menjalankan kalkulator ketika halaman pertama kali dibuka. */
+calculate();
+
+</script>
+</body>
+</html>
